@@ -13,12 +13,18 @@ export interface GeophraseAddressDetails {
     verified_mobile_num: string;
 }
 
+export interface GeophraseHub {
+    name: string;
+    code: string;
+}
+
 export interface GeophraseAddress {
     short_code: string;
     short_link: string;
     qr_code: string;
     captured_at: number;
     order_id: string;
+    hub?: GeophraseHub;
     address: GeophraseAddressDetails;
 }
 
@@ -37,6 +43,7 @@ export interface GeophraseOptions {
     mode?: 'client' | 'server';
     theme?: 'light' | 'dark' | 'system';
     key?: string;
+    hubCode?: string;
     orderId?: string;
     noteForAgent?: string;
     phone?: string;

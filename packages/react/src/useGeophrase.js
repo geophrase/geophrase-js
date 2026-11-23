@@ -29,6 +29,7 @@ export const useGeophrase = (options = {}) => {
                 mode: options.mode,
                 theme: options.theme,
                 key: options.key,
+                hubCode: options.hubCode,
                 orderId: options.orderId,
                 noteForAgent: options.noteForAgent,
                 phone: options.phone,
@@ -53,7 +54,7 @@ export const useGeophrase = (options = {}) => {
             }
         };
         // Include mode and theme in the dependency array so the instance rebuilds if they change state
-    }, [options.keyId, options.mode, options.theme, options.key, options.orderId, options.noteForAgent, options.phone]);
+    }, [options.keyId, options.mode, options.theme, options.key, options.hubCode, options.orderId, options.noteForAgent, options.phone]);
 
     const open = useCallback(() => {
         if (geoInstance.current) {

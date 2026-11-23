@@ -1,3 +1,14 @@
+function extractApiErrorMessage(errorData, fallback) {
+    if (!errorData || typeof errorData !== 'object') return fallback;
+    if (typeof errorData.message === 'string' && errorData.message) return errorData.message;
+    if (typeof errorData.detail === 'string' && errorData.detail) return errorData.detail;
+    for (const value of Object.values(errorData)) {
+        if (Array.isArray(value) && value.length > 0 && typeof value[0] === 'string') return value[0];
+        if (typeof value === 'string' && value) return value;
+    }
+    return fallback;
+}
+
 class Geophrase {
     static _instanceCounter = 0;
 
@@ -36,6 +47,7 @@ class Geophrase {
 
         this.keyId = options.keyId;
         this.apiKey = this.mode === 'client' ? options.key : null;
+        this.hubCode = options.hubCode;
         this.orderId = options.orderId;
         this.noteForAgent = options.noteForAgent;
         this.phone = options.phone;
@@ -336,6 +348,9 @@ class Geophrase {
             let callback = null;
 
             const payload = { request_id: data.requestId };
+            if (this.hubCode != null && String(this.hubCode).trim()) {
+                payload.hub_code = String(this.hubCode).trim();
+            }
             if (this.orderId) payload.order_id = this.orderId;
             // Cut to the API's limit: a longer note would fail the whole address capture.
             if (this.noteForAgent) payload.note_for_agent = String(this.noteForAgent).slice(0, 300);
@@ -356,7 +371,7 @@ class Geophrase {
                     callback = () => this._safeCall(this.onError, {
                         type: 'API_ERROR',
                         status: response.status,
-                        message: errorData.message || 'Geophrase API resolution failed'
+                        message: extractApiErrorMessage(errorData, 'Geophrase API resolution failed')
                     });
                 } else {
                     const responseData = await response.json();
