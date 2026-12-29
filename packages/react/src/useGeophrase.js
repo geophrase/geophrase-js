@@ -29,10 +29,6 @@ export const useGeophrase = (options = {}) => {
                 mode: options.mode,
                 theme: options.theme,
                 key: options.key,
-                hubCode: options.hubCode,
-                orderId: options.orderId,
-                noteForAgent: options.noteForAgent,
-                phone: options.phone,
                 onSuccess: (data) => {
                     if (savedCallbacks.current.onSuccess) savedCallbacks.current.onSuccess(data);
                 },
@@ -53,8 +49,21 @@ export const useGeophrase = (options = {}) => {
                 geoInstance.current = null;
             }
         };
-        // Include mode and theme in the dependency array so the instance rebuilds if they change state
-    }, [options.keyId, options.mode, options.theme, options.key, options.hubCode, options.orderId, options.noteForAgent, options.phone]);
+    }, [options.keyId, options.mode, options.theme, options.key]);
+
+    // These can change while the window is open. A new instance would close it, so
+    // they go onto the existing one. Runs after the effect above has created it.
+    useEffect(() => {
+        if (!geoInstance.current) return;
+
+        Object.assign(geoInstance.current, {
+            hubCode: options.hubCode,
+            orderId: options.orderId,
+            orderType: options.orderType,
+            noteForAgent: options.noteForAgent,
+            phone: options.phone
+        });
+    });
 
     const open = useCallback(() => {
         if (geoInstance.current) {

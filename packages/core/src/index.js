@@ -49,6 +49,7 @@ class Geophrase {
         this.apiKey = this.mode === 'client' ? options.key : null;
         this.hubCode = options.hubCode;
         this.orderId = options.orderId;
+        this.orderType = options.orderType;
         this.noteForAgent = options.noteForAgent;
         this.phone = options.phone;
 
@@ -78,13 +79,15 @@ class Geophrase {
         // Snapshot of host state we mutate on open(), restored on close()/destroy().
         // null when not applied; an object of saved values otherwise.
         this._savedHostState = null;
+    }
 
-        // 7. Pre-compute the secure widget URL
+    // Built on every open(), because the React hook can change `phone` in between.
+    _getWidgetUrl() {
         const url = new URL(this.widgetOrigin);
         url.searchParams.append('key-id', this.keyId);
         if (this.phone) url.searchParams.append('phone', this.phone);
         if (this.theme) url.searchParams.append('theme', this.theme);
-        this.widgetUrl = url.toString();
+        return url.toString();
     }
 
     _getIframeBgCSS() {
@@ -274,7 +277,7 @@ class Geophrase {
         const iframe = document.getElementById(this.iframeId);
         if (iframe && !iframe.hasAttribute('src')) {
             this._hideIframeUntilLoaded(iframe);
-            iframe.src = this.widgetUrl;
+            iframe.src = this._getWidgetUrl();
         }
 
         this._applyHostOverrides();
@@ -352,6 +355,9 @@ class Geophrase {
                 payload.hub_code = String(this.hubCode).trim();
             }
             if (this.orderId) payload.order_id = this.orderId;
+            if (this.orderType != null && String(this.orderType).trim()) {
+                payload.order_type = String(this.orderType).trim();
+            }
             // Cut to the API's limit: a longer note would fail the whole address capture.
             if (this.noteForAgent) payload.note_for_agent = String(this.noteForAgent).slice(0, 300);
 

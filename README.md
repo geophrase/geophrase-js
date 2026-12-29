@@ -119,7 +119,7 @@ export default function Checkout() {
 
 The `@geophrase/react` and `@geophrase/core` packages ship with native TypeScript definitions.
 
-When storing the resolved result in React state, you can type it against both the Address and Token payloads:
+When storing the resolved result in React state, you can type it against both the Address and Request ID payloads:
 
 ```tsx
 import { useState } from 'react';
@@ -127,7 +127,7 @@ import { useGeophrase } from '@geophrase/react';
 import { GeophraseAddress, GeophraseRequestId } from '@geophrase/core';
 
 export default function Checkout() {
-    // Explicitly type the state to accept either the Address or Token object
+    // Explicitly type the state to accept either the Address or Request ID object
     const [result, setResult] = useState<GeophraseAddress | GeophraseRequestId | null>(null);
 
     const { open } = useGeophrase({
@@ -151,10 +151,11 @@ export default function Checkout() {
 | `key` | `string` | **Conditional** | Your secret [Geophrase API key](https://geophrase.com/docs/api-keys). **Required if `mode` is `'client'`.** Omit if using server mode. |
 | `theme` | `string` | Optional | `'light'`, `'dark'`, or `'system'`. Defaults to `'system'`. |
 | `orderId` | `string` | Optional | Your internal reference ID for this checkout session. |
+| `orderType` | `string` | Optional | `'DELIVERY'`, `'PICKUP'` (reverse pickup) or `'VISIT'` (service visit). Client mode only. The type must be one of the **Order types** of the order's hub (Settings > Delivery settings). When missing, the hub's only order type is used, or `'DELIVERY'` when the hub has several. Because it is sent from the customer's device, send `order_type` from your backend in server mode if customers shouldn't choose it. |
 | `hubCode` | `string` | **Conditional** | Delivery hub code (from Settings > Delivery hubs). Client mode only; required when `mode` is `'client'` and your business has more than one active delivery hub. In server mode, send `hub_code` from your backend to the Resolve endpoint. |
 | `noteForAgent` | `string` | Optional | Note shown to your delivery agent, never to the customer. Client mode only; notes over 300 characters are cut. It is sent from the customer's device, so the customer can change it; send payment instructions, such as cash to collect, from your server or the dashboard. In server mode, send `note_for_agent` with your [resolve call](https://geophrase.com/docs/resolve-endpoint). |
 | `phone` | `string` | Optional | Pre-fills the phone field with a 10-digit Indian mobile number. |
-| `onSuccess` | `function` | **Yes** | Called upon completion. Returns an `Address` object (`mode: 'client'`) or a `Token` object (`mode: 'server'`). |
+| `onSuccess` | `function` | **Yes** | Called upon completion. Returns an `Address` object (`mode: 'client'`) or `{ requestId }` (`mode: 'server'`). |
 | `onError` | `function` | Optional | Called if the API fails or a network error occurs. Returns an `Error` object. |
 | `onClose` | `function` | Optional | Called when the user closes the modal without completing the flow. |
 
@@ -174,6 +175,7 @@ When `mode: 'client'`, the SDK automatically resolves the data and returns the f
   "qr_code": "https://storage.googleapis.com/geophrase/qr-codes/e6w9th.png",
   "captured_at": 1778485231452,
   "order_id": "ORD-8786",
+  "order_type": "DELIVERY",
   "address": {
     "city": "Mumbai",
     "state": "Maharashtra",
@@ -193,7 +195,7 @@ When `mode: 'client'`, the SDK automatically resolves the data and returns the f
 
 All standard fields are always present. `order_id` is an empty string when `orderId` was not supplied at init. `landmark` and `address_line_two` may be empty strings. `hub` (`{ name, code }`) is included only when your business has more than one active delivery hub. No other field is ever `null`.
 
-### 2. Server Mode Payload (Token Exchange Flow)
+### 2. Server Mode Payload (Request ID Exchange Flow)
 When `mode: 'server'`, the SDK safely halts before exposing any data to the frontend and returns a single-use request ID:
 
 ```json
@@ -214,4 +216,4 @@ When `mode: 'server'`, the SDK safely halts before exposing any data to the fron
 The `key` used in the frontend configuration is your [Geophrase API Key](https://geophrase.com/docs/api-keys). Because this key is exposed in your client-side HTML or JavaScript, you **must** actively protect it from unauthorized use by configuring domain restrictions (e.g., whitelisting `https://checkout.yourdomain.com`) in your Geophrase Dashboard. You can generate multiple API keys in your dashboard; it is highly recommended to create a dedicated, uniquely restricted key for each frontend platform or application.
 
 **The Server-Side Flow (`mode: 'server'`):**
-While we use strict domain whitelisting to protect your API keys in client mode, the absolute best practice, if your application has a backend, is to keep your API keys entirely off the frontend. By using Server Mode, you omit the `key` parameter from the SDK completely. The widget will return a secure token to your frontend, which you then safely resolve from your own server using your API key.
+While we use strict domain whitelisting to protect your API keys in client mode, the absolute best practice, if your application has a backend, is to keep your API keys entirely off the frontend. By using Server Mode, you omit the `key` parameter from the SDK completely. The widget will return a secure `requestId` to your frontend, which you then safely resolve from your own server using your API key.

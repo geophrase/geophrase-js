@@ -24,6 +24,7 @@ export interface GeophraseAddress {
     qr_code: string;
     captured_at: number;
     order_id: string;
+    order_type: 'DELIVERY' | 'PICKUP' | 'VISIT';
     hub?: GeophraseHub;
     address: GeophraseAddressDetails;
 }
@@ -45,6 +46,7 @@ export interface GeophraseOptions {
     key?: string;
     hubCode?: string;
     orderId?: string;
+    orderType?: 'DELIVERY' | 'PICKUP' | 'VISIT';
     noteForAgent?: string;
     phone?: string;
     onSuccess: (result: GeophraseAddress | GeophraseRequestId) => void;

@@ -19,8 +19,8 @@
         const geo = new Geophrase({
             keyId: 'YOUR_API_KEY_ID',      // Required. Your 8-character API key id.
 
-            // 'server' (used here for a zero-config demo): SDK returns a short-lived token. Forward it to your backend to resolve.
-            // 'client': SDK resolves the token and returns the full address. Requires `key`.
+            // 'server' (used here for a zero-config demo): SDK returns a short-lived requestId. Forward it to your backend to resolve.
+            // 'client': SDK resolves the requestId and returns the full address. Requires `key`.
             mode: 'server',
 
             // key: 'YOUR_API_KEY', // required when mode is 'client'
@@ -31,7 +31,7 @@
 
             onSuccess: (result) => {
                 // client mode → parsed address JSON
-                // server mode → { token: "..." }. POST this to your backend
+                // server mode → { requestId: "..." }. POST this to your backend
                 document.getElementById('result').textContent = JSON.stringify(result, null, 2);
             },
             onError: (error) => console.error('Geophrase error:', error),

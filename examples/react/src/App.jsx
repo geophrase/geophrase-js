@@ -7,8 +7,8 @@ function App() {
   const { open } = useGeophrase({
     keyId: 'YOUR_API_KEY_ID',      // Required. Your 8-character API key id.
 
-    // 'server' (used here for a zero-config demo): SDK returns a short-lived token. Forward it to your backend to resolve.
-    // 'client': SDK resolves the token and returns the full address. Requires `key`.
+    // 'server' (used here for a zero-config demo): SDK returns a short-lived requestId. Forward it to your backend to resolve.
+    // 'client': SDK resolves the requestId and returns the full address. Requires `key`.
     mode: 'server',
 
     // key: 'YOUR_API_KEY', // required when mode is 'client'
@@ -18,8 +18,8 @@ function App() {
     phone: '9999999999',  // Optional; prefills the phone field
     onSuccess: (data) => {
       // client mode → parsed address JSON
-      // server mode → { token: "..." }. POST this to your backend
-      console.log("Token received:", data.token);
+      // server mode → { requestId: "..." }. POST this to your backend
+      console.log("requestId received:", data.requestId);
       setResult(data);
     },
     onError: (error) => console.error("Error: ", error.message),

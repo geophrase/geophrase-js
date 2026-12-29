@@ -30,13 +30,13 @@ A minimal React application demonstrating how to integrate the `@geophrase/react
    ```
 
 5. **Try the widget**
-   Open the local URL Vite prints (typically `http://localhost:5173`) and click **"Select exact delivery location"**. Complete the flow and you'll see the returned `{ token }` payload rendered on the page.
+   Open the local URL Vite prints (typically `http://localhost:5173`) and click **"Select exact delivery location"**. Complete the flow and you'll see the returned `{ requestId }` payload rendered on the page.
 
 ## Server vs Client Mode
 
 A `keyId` (your 8-character API key id) is **always required**, in both modes — it identifies your account to the widget and is passed to the hosted page.
 
-This example uses `mode: 'server'`, where the widget returns `{ token }` and your backend exchanges it for the full address using your secret API key. The SDK also supports `mode: 'client'`, which resolves the address directly in the browser. That mode additionally requires passing `key` (your secret API key) in the options; see [creating and securing an API key](https://geophrase.com/docs/api-keys). Pick whichever fits your architecture; see the [full docs](https://geophrase.com/docs/react) for details.
+This example uses `mode: 'server'`, where the widget returns `{ requestId }` and your backend exchanges it for the full address using your secret API key. The SDK also supports `mode: 'client'`, which resolves the address directly in the browser. That mode additionally requires passing `key` (your secret API key) in the options; see [creating and securing an API key](https://geophrase.com/docs/api-keys). Pick whichever fits your architecture; see the [full docs](https://geophrase.com/docs/react) for details.
 
 ## Available Scripts
 
